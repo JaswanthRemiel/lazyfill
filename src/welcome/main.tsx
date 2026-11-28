@@ -7,8 +7,8 @@ import { Wordmark } from '../ui/kit';
 import { useTheme } from '../ui/theme';
 
 const steps = [
-  ['Create a profile', 'Upload your resume and let your AI key fill it in, or type it by hand. It is stored only in this browser.', 'profiles/new'],
-  ['Add an AI key (optional)', 'A Gemini or OpenAI key lets lazyfill read your resume and draft answers. It stays in this browser.', 'settings'],
+  ['Add an AI key (optional)', 'A Gemini or OpenAI key lets lazyfill build your profile from your resume and draft answers. It stays in this browser. Skip this to type your profile by hand.', 'settings'],
+  ['Create a profile', 'Import your resume with AI, or type it in. It is stored only in this browser.', 'profiles/new'],
   ['Apply anywhere', 'Open a job application. lazyfill appears on its own. Press Autofill, review, and submit.', 'applications'],
 ];
 

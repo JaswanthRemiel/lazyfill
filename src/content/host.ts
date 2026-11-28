@@ -35,16 +35,22 @@ export function looksLikeApplication(info: DetectInfo): boolean {
 
 // ---- the floating panel and ribbon (top frame only) ----
 
-let panel: HTMLDivElement | null = null;
 let ribbonDismissed = false;
+/** Whether the user expects the panel on screen; used to put it back if the page deletes it. */
+let panelWanted = false;
 
+/**
+ * Always looked up in the live document: React apps that hydrate the whole page (Greenhouse job boards, for one)
+ * can delete our element, and a cached copy would then be a detached node that toggles invisibly.
+ */
 function panelEl(): HTMLDivElement | null {
-  return (panel = (document.getElementById(PANEL_ID) as HTMLDivElement | null) ?? panel);
+  return document.getElementById(PANEL_ID) as HTMLDivElement | null;
 }
 
 function createPanel(): void {
   const existing = panelEl();
   if (existing) { showPanel(); return; }
+  panelWanted = true;
 
   const box = document.createElement('div');
   box.id = PANEL_ID;
@@ -59,14 +65,14 @@ function createPanel(): void {
   frame.style.cssText = 'all:initial;display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:normal;';
   box.appendChild(frame);
   document.documentElement.appendChild(box);
-  panel = box;
-  box.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.4,0,.2,1)' });
+  box.animate?.([{ opacity: 0, transform: 'translateY(-8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.4,0,.2,1)' });
   removeRibbon();
 }
 
 function showPanel(): void {
   const box = panelEl();
   if (!box) { createPanel(); return; }
+  panelWanted = true;
   box.style.display = 'block';
   box.querySelector('iframe')?.contentWindow?.postMessage({ action: 'panelVisible' }, '*');
   removeRibbon();
@@ -75,6 +81,7 @@ function showPanel(): void {
 function hidePanel(withRibbon: boolean) {
   const box = panelEl();
   if (box) box.style.display = 'none';
+  panelWanted = false;
   if (withRibbon && !ribbonDismissed) showRibbon();
 }
 
@@ -134,6 +141,8 @@ let autoOpened = false;
 function evaluate() {
   if (window !== window.top) return;
   if (document.hidden) return;
+  // the page re-rendered and removed the panel the user had open: put it back (it reloads, which is harmless)
+  if (panelWanted && !panelEl()) createPanel();
   // background probe: light DOM only, and skip pages with no form controls at all
   const adapterKnown = detectAdapter(new URL(location.href)).id !== 'generic';
   const info = adapterKnown || document.querySelector('input, select, textarea, iframe') ? detect(false) : null;

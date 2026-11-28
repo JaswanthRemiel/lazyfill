@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { Geist, Geist_Mono, Geist_Pixel } from 'next/font/google';
 import './globals.css';
+
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
+const geistPixel = Geist_Pixel({ subsets: ['latin'], weight: '400', variable: '--font-geist-pixel' });
 
 const title = 'lazyfill - autofill job applications, track every one';
 const description =
@@ -24,15 +29,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
-  ],
+  themeColor: '#1f26ff',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${geistPixel.variable}`}>
       <body>{children}</body>
     </html>
   );

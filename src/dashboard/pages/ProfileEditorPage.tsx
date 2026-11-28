@@ -48,6 +48,19 @@ function Input({ label, value, onChange, options, type }: { label: string; value
   );
 }
 
+/** True once an AI key is saved; follows changes made in other tabs (e.g. Settings). */
+function useHasAiKey(): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    const load = () => getItem('lf_ai_settings').then((a) => setHas(!!a?.apiKey?.trim()));
+    void load();
+    const on = (c: Record<string, chrome.storage.StorageChange>, area: string) => { if (area === 'local' && c.lf_ai_settings) void load(); };
+    chrome.storage.onChanged.addListener(on);
+    return () => chrome.storage.onChanged.removeListener(on);
+  }, []);
+  return has;
+}
+
 export function ProfileEditorPage() {
   const { id = 'new' } = useParams();
   const nav = useNavigate();
@@ -62,6 +75,7 @@ export function ProfileEditorPage() {
   const [review, setReview] = useState<{ review: Review; fileName: string; base: ProfileData } | null>(null);
   const attachRef = useRef<HTMLInputElement>(null);
   const aiRef = useRef<HTMLInputElement>(null);
+  const hasAiKey = useHasAiKey();
 
   useEffect(() => {
     (async () => {
@@ -179,10 +193,15 @@ export function ProfileEditorPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button className={btnGhost} disabled={!!busy} onClick={() => attachRef.current?.click()}>Attach file</button>
-            <button className={btnPrimary} disabled={!!busy} onClick={() => aiRef.current?.click()}>Import with AI</button>
+            <button className={btnPrimary} disabled={!!busy || !hasAiKey} aria-describedby="ai-import-hint" onClick={() => aiRef.current?.click()}>Import with AI</button>
           </div>
           <input ref={attachRef} type="file" accept=".pdf,.doc,.docx,application/pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, false); e.target.value = ''; }} />
           <input ref={aiRef} type="file" accept="application/pdf,image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, true); e.target.value = ''; }} />
+          {!hasAiKey && (
+            <p id="ai-import-hint" className="w-full text-xs font-medium text-foreground">
+              To import with AI, first <Link to="/settings" className="font-semibold underline underline-offset-2">add a Gemini or OpenAI key in Settings</Link>. Or attach the file and fill the fields in by hand.
+            </p>
+          )}
           <p className="w-full text-xs font-medium text-muted-foreground">
             “Import with AI” sends images of your resume pages, its text and its links to your Gemini/OpenAI account (key in <Link to="/settings" className="font-semibold text-foreground">Settings</Link>). You review what it found before anything is added, and nothing you typed is replaced unless you choose it.
           </p>

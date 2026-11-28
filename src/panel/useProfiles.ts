@@ -9,11 +9,15 @@ export function useProfiles() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // read storage directly (it is the only copy) so the panel never waits on a sleeping service worker
   const load = useCallback(async () => {
-    const r = await send<Profile[]>({ action: 'listProfiles' });
-    if (r.success && r.data) setProfiles(r.data);
-    else if (r.error) setError(r.error);
-    setActiveId(await getItem('lf_active_profile_id'));
+    try {
+      const all = (await getItem('lf_profile_cache')) ?? [];
+      setProfiles([...all].sort((a, b) => a.name.localeCompare(b.name)));
+      setActiveId(await getItem('lf_active_profile_id'));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not read your profiles.');
+    }
     setLoading(false);
   }, []);
 
