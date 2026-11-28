@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "lazyfill - Job Application Autofill",
   "short_name": "lazyfill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Autofill job applications, track every one you send, and draft answers with AI. Your data stays in your browser.",
   "minimum_chrome_version": "114",
   "homepage_url": "https://github.com/JaswanthRemiel/lazyfill",
