@@ -75,8 +75,8 @@ Stack: TypeScript, React 18, Vite 5, Tailwind CSS 4, lucide icons, pdf.js, Vites
 
 ## Setup
 
-lazyfill is not in the Chrome Web Store yet, so for now you build it and load it yourself. There is no account to
-create and nothing to configure.
+The easiest way is to [add lazyfill from the Chrome Web Store](https://chromewebstore.google.com/detail/lazyfill-job-application/embmkaoagfpdpmilebjbpnfldfadgoif).
+To run your own build instead, follow the steps below. There is no account to create and nothing to configure.
 
 **The full guide, with a check after every step and fixes for common problems, is in [docs/SETUP.md](docs/SETUP.md).**
 The short version:

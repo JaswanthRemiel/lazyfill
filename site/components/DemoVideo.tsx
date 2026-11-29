@@ -35,7 +35,7 @@ export function DemoVideo({ className = '' }: { className?: string }) {
   const btn = 'flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
   return (
-    <figure className={`group relative overflow-hidden border border-line-on-blue bg-ink ${className}`}>
+    <figure className={`group relative overflow-hidden rounded-2xl border border-border bg-muted shadow-float ${className}`}>
       <video
         ref={ref}
         className="block aspect-video h-auto w-full"

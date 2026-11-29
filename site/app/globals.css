@@ -1,42 +1,57 @@
 @import "tailwindcss";
 
-/* Electric blue, white and ink. One light palette: the blue is the brand, so it does not invert. */
+/* The same tokens as the extension (src/ui/theme.css), switched by the system colour scheme. */
 :root {
   --background: #ffffff;
-  --foreground: #0b0b12;
-  --muted: #f3f4fb;
-  --muted-foreground: #5b5e72;
-  --border: rgb(11 11 18 / 0.12);
-  --blue: #1f26ff;
-  --blue-deep: #161b9e;
-  --on-blue: #ffffff;
-  --on-blue-muted: rgb(255 255 255 / 0.72);
-  --line-on-blue: rgb(255 255 255 / 0.22);
-  --ink: #0b0b12;
+  --foreground: #111113;
+  --card: #ffffff;
+  --muted: #f5f5f7;
+  --muted-foreground: #6e6e73;
+  --subtle: #fafafa;
+  --border: rgb(0 0 0 / 0.09);
+  --primary: #111113;
+  --primary-foreground: #ffffff;
+  --success: #1d8a3f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.04), 0 30px 80px rgb(0 0 0 / 0.12);
   color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --foreground: #f5f5f7;
+    --card: #1c1c1e;
+    --muted: #1c1c1e;
+    --muted-foreground: #98989f;
+    --subtle: #0b0b0c;
+    --border: rgb(255 255 255 / 0.12);
+    --primary: #f5f5f7;
+    --primary-foreground: #000000;
+    --success: #32d74b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.5);
+    --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 30px 80px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
-  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-pixel: var(--font-geist-pixel), var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
-  --color-blue: var(--blue);
-  --color-blue-deep: var(--blue-deep);
-  --color-on-blue: var(--on-blue);
-  --color-on-blue-muted: var(--on-blue-muted);
-  --color-line-on-blue: var(--line-on-blue);
-  --color-ink: var(--ink);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-lg);
   --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-marquee: marquee 40s linear infinite;
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 @layer base {
   * { border-color: var(--border); }
@@ -49,19 +64,8 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: var(--blue); color: var(--on-blue); }
+  ::selection { background: var(--foreground); color: var(--background); }
 }
-
-/* Printed-halftone texture: two dot screens, the larger one fading in toward the bottom like a horizon. */
-@utility halftone {
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.55) 1.1px, transparent 1.5px),
-    radial-gradient(circle, rgb(255 255 255 / 0.28) 0.8px, transparent 1.1px);
-  background-size: 7px 7px, 4px 4px;
-  background-position: 0 0, 2px 2px;
-}
-@utility fade-down { mask-image: linear-gradient(to bottom, transparent 0%, black 85%); }
-@utility fade-up { mask-image: linear-gradient(to top, transparent 0%, black 90%); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
