@@ -27,40 +27,30 @@ system setting.
 
 ## How deployment works
 
-Vercel builds and deploys the site straight from GitHub, through its Git integration. No GitHub Actions workflow and
-no secrets are involved.
+Cloudflare Workers Builds builds and deploys the site straight from GitHub, using the OpenNext adapter
+([`wrangler.jsonc`](wrangler.jsonc), [`open-next.config.ts`](open-next.config.ts)). No GitHub Actions workflow and no
+secrets are involved.
 
 - A push to `main` that changes something under `site/` is deployed to production.
-- Pull requests and other branches that change `site/` get their own preview address, posted on the pull request.
-- Commits that only touch the extension, the docs or anything else outside `site/` are skipped. That is the
-  `ignoreCommand` in [`vercel.json`](vercel.json): Vercel runs it from the Root Directory, and when
-  `git diff HEAD^ HEAD -- .` finds no change inside `site/` the build is cancelled before it starts.
+- Other branches get a preview version when **Non-production branch builds** is on.
+- Commits outside `site/` are skipped by the build watch path `site/*`.
 
 The CI workflow also builds the site on every pull request, so a broken page is caught before it reaches `main`.
 
 ## One-time setup
 
-You need a Vercel account (the free Hobby plan is enough) and access to the GitHub repository.
+1. In the Cloudflare dashboard choose **Workers & Pages, Create, Import a repository** and pick this repository.
+2. Name the Worker `lazyfill` (it must match `name` in `wrangler.jsonc`) and set the **Root directory** to `site`.
+3. Build command: `npx opennextjs-cloudflare build`. Deploy command: `npx opennextjs-cloudflare deploy`.
+4. Under **Settings, Build, Build watch paths**, include `site/*`.
+5. Under **Settings, Domains & Routes**, add the custom domain `lazyfill.remiel.in`.
 
-1. On [vercel.com/new](https://vercel.com/new) choose **Import Git Repository** and pick this repository. Allow the
-   Vercel GitHub app to access it if asked.
-2. Press **Edit** next to **Root Directory** and choose `site`.
-3. The framework is detected as **Next.js**. Leave the build and output settings as they are.
-4. Press **Deploy**. The first deployment takes a minute; the address appears when it is done.
-5. Optional: under the project's **Settings, Domains**, add a custom domain. Then add an environment variable
-   `NEXT_PUBLIC_SITE_URL` with that address (for example `https://lazyfill.example.com`) under **Settings,
-   Environment Variables**, for Production, and redeploy, so link previews on social sites use your domain.
-
-**Check the skip rule works.** Push a commit that changes only a file outside `site/`, for example the root README. The
-project's **Deployments** tab lists it as **Canceled** by the Ignored Build Step. A commit that changes `site/` builds
-normally.
+To try the Workers build locally, run `npm run preview`.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| The build cannot find `package.json` or `next` | The project's **Root Directory** must be `site` (**Settings, Build and Deployment**). |
-| A push did not deploy | Only changes under `site/` deploy; other commits show as canceled. To deploy anyway, open the latest deployment and choose **Redeploy**. |
-| Every commit builds, even outside `site/` | The project is not reading `site/vercel.json`. Check the Root Directory, or set **Settings, Git, Ignored Build Step** to `git diff --quiet HEAD^ HEAD -- .` |
-| No preview on a pull request | Check that the Vercel GitHub app has access to the repository (GitHub **Settings, Applications**). |
-| Social previews show a vercel.app address | Set the environment variable `NEXT_PUBLIC_SITE_URL` (for example `https://lazyfill.example.com`) in the Vercel project for Production, then redeploy. |
+| The build cannot find `package.json` or `next` | The Worker's **Root directory** must be `site`. |
+| `Service binding 'WORKER_SELF_REFERENCE' references Worker ... which was not found` | The Worker's name in Cloudflare, `name` and `services[0].service` in `wrangler.jsonc` must all be the same. |
+| Social previews show the wrong address | Set `NEXT_PUBLIC_SITE_URL` as a build variable and redeploy. |

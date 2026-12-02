@@ -16,3 +16,8 @@ release
 .next
 next-env.d.ts
 *.tsbuildinfo
+
+# cloudflare
+.open-next
+.wrangler
+.dev.vars*

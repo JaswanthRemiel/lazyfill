@@ -7,10 +7,8 @@ const description =
   'lazyfill is a free, open source Chrome extension that fills job applications from your profile, tracks every application, and drafts answers with your own AI key. Your data stays in your browser.';
 
 export const metadata: Metadata = {
-  // Set NEXT_PUBLIC_SITE_URL in Vercel when you add a custom domain; Vercel's own address is used otherwise.
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
-  ),
+  // Absolute base for social preview images; override with NEXT_PUBLIC_SITE_URL at build time.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://lazyfill.remiel.in'),
   title,
   description,
   openGraph: {
